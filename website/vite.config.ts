@@ -19,9 +19,9 @@ export default defineConfig(({ command }) => ({
   define: { __V__: JSON.stringify(variant) },
   resolve: {
     alias: {
-      "@theme": path.resolve(__dirname, variant === "doc" ? "src/doc/doc.css" : `src/themes/${variant}.css`),
-      "@base": path.resolve(__dirname, variant === "doc" ? "src/doc/none.css" : "src/base.css"),
-      "@app": path.resolve(__dirname, variant === "doc" ? "src/doc/Doc.tsx" : "src/App.tsx"),
+      "@theme": path.resolve(__dirname, variant === "doc" ? "src/doc/doc.css" : variant === "deck" ? "src/deck/deck.css" : `src/themes/${variant}.css`),
+      "@base": path.resolve(__dirname, variant === "doc" || variant === "deck" ? "src/doc/none.css" : "src/base.css"),
+      "@app": path.resolve(__dirname, variant === "doc" ? "src/doc/Doc.tsx" : variant === "deck" ? "src/deck/Deck.tsx" : "src/App.tsx"),
     },
   },
   plugins: command === "build" ? [viteSingleFile()] : [],

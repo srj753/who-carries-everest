@@ -6,7 +6,14 @@ import { useWidth, prefersReducedMotion } from "../hooks";
 import { Toggle, Numbers, V } from "./parts";
 
 const M = "var(--member)", S = "var(--staff)", G = "var(--carbon)";
-const vh = () => (typeof window === "undefined" ? 900 : window.innerHeight);
+// The slide deck sets __STAGE_H__ so charts size to the 1080px stage, not the browser window.
+const vh = () => (typeof window === "undefined" ? 900 : ((window as unknown as { __STAGE_H__?: number }).__STAGE_H__ ?? window.innerHeight));
+/** Keep a chart's own toggle state, but follow a value the parent pushes in (used by the slide deck). */
+function useSynced<T>(pushed: T | undefined, initial: T): [T, (v: T) => void] {
+  const [v, setV] = React.useState<T>(pushed ?? initial);
+  React.useEffect(() => { if (pushed !== undefined) setV(pushed); }, [pushed]);
+  return [v, setV];
+}
 
 function Frame({ title, sub, children, foot, legend }: { title: string; sub?: string; children: React.ReactNode; foot?: React.ReactNode; legend?: boolean }) {
   return (
@@ -23,7 +30,7 @@ function Frame({ title, sub, children, foot, legend }: { title: string; sub?: st
 }
 
 /* ------------------------------------------------------------------ annual participants */
-export function Annual({ highlight }: { highlight: "none" | "before" | "after" }) {
+export function Annual({ highlight, autoplay = false, speed = 450 }: { highlight: "none" | "before" | "after"; autoplay?: boolean; speed?: number }) {
   const rows = D.year_stats;
   const years = rows.map((r) => r[0]);
   const [box, w] = useWidth<HTMLDivElement>(800);
@@ -38,11 +45,15 @@ export function Annual({ highlight }: { highlight: "none" | "before" | "after" }
   // play at a readable pace; stop when the chart leaves the screen
   React.useEffect(() => {
     if (!playing) return;
-    const t = window.setInterval(() => setYear((v) => (v >= years[years.length - 1] ? years[0] : v + 1)), 450);
+    const last = years[years.length - 1];
+    const t = window.setInterval(() => setYear((v) => { if (v >= last) { setPlaying(false); return v; } return v + 1; }), speed);
     const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setPlaying(false); });
     if (box.current) io.observe(box.current);
     return () => { clearInterval(t); io.disconnect(); };
   }, [playing]);
+
+  React.useEffect(() => { if (autoplay) { setYear(years[0]); setPlaying(true); } }, [autoplay]);
+  const togglePlay = () => { if (!playing && year >= years[years.length - 1]) setYear(years[0]); setPlaying(!playing); };
 
   const pick = (e: React.PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -78,7 +89,7 @@ export function Annual({ highlight }: { highlight: "none" | "before" | "after" }
         </svg>
       </div>
       <div className="controls">
-        <button type="button" className="play" aria-pressed={playing} onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>
+        <button type="button" className="play" aria-pressed={playing} onClick={togglePlay}>{playing ? "Pause" : "Play"}</button>
         <label className="slider"><span>Year</span>
           <input type="range" min={years[0]} max={years[years.length - 1]} step={1} value={year}
             onChange={(e) => { setPlaying(false); setYear(+e.target.value); }} />
@@ -98,7 +109,8 @@ export function Annual({ highlight }: { highlight: "none" | "before" | "after" }
 /* ------------------------------------------------------------------ small decade charts */
 function DecadeBars({ title, sub, data, unit, color, cols }: { title: string; sub: string; data: [number, number][]; unit: string; color: string; cols: string[] }) {
   const [box, w] = useWidth<HTMLDivElement>(420);
-  const h = Math.min(260, Math.max(200, w * 0.5));
+  const onStage = (window as unknown as { __STAGE_H__?: number }).__STAGE_H__ !== undefined;
+  const h = Math.min(onStage ? 440 : 260, Math.max(200, w * 0.5));
   const m = { l: 8, r: 8, t: 22, b: 24 };
   const x = d3.scaleBand<number>().domain(data.map((d) => d[0])).range([m.l, w - m.r]).padding(0.3);
   const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d[1])! * 1.05]).range([h - m.b, m.t]);
@@ -130,8 +142,8 @@ export const PerSummit = () => (
 );
 
 /* ------------------------------------------------------------------ crowding */
-export function Crowd() {
-  const [mode, setMode] = React.useState<"raw" | "trend">("raw");
+export function Crowd({ view }: { view?: "raw" | "trend" } = {}) {
+  const [mode, setMode] = useSynced<"raw" | "trend">(view, "raw");
   const [box, w] = useWidth<HTMLDivElement>(800);
   const h = Math.max(260, Math.min(w * 0.5, vh() - 320, 420));
   const m = { l: 48, r: 16, t: 16, b: 40 };
@@ -175,10 +187,10 @@ export function Crowd() {
 }
 
 /* ------------------------------------------------------------------ other 8,000 m peaks */
-export function Peaks() {
-  const [metric, setMetric] = React.useState<"people" | "summits">("people");
+export function Peaks({ by }: { by?: "people" | "summits" } = {}) {
+  const [metric, setMetric] = useSynced<"people" | "summits">(by, "people");
   const [box, w] = useWidth<HTMLDivElement>(700);
-  const rowH = 38, m = { l: w < 560 ? 124 : 140, r: w < 560 ? 52 : 190, t: 6 };
+  const rowH = 38, m = { l: w < 560 ? 124 : 160, r: w < 560 ? 52 : 230, t: 6 };
   const rows = D.peaks.map((p) => ({ name: p[0], people: p[2], summits: p[3], deaths: p[4], v: metric === "people" ? p[5] : p[6] }))
     .sort((a, b) => b.v - a.v);
   const order = D.peaks.map((p) => p[0]);
@@ -243,9 +255,9 @@ export function Undercount() {
   );
 }
 
-export function RoleRates() {
+export function RoleRates({ count }: { count?: "first" | "full" } = {}) {
   const rr = D.role_rates;
-  const [mode, setMode] = React.useState<"first" | "full">("first");
+  const [mode, setMode] = useSynced<"first" | "full">(count, "first");
   const [box, w] = useWidth<HTMLDivElement>(700);
   if (!rr) return <p className="na">Role rates are not in the export.</p>;
   const pick = (md: string, role: string) => rr.find((r) => r.mode === md && r.role === role)!;
@@ -284,13 +296,13 @@ export function RoleRates() {
 }
 
 /* ------------------------------------------------------------------ elevation */
-export function Elevation() {
+export function Elevation({ only }: { only?: "both" | "Members" | "Hired staff" } = {}) {
   const H = D.death_heights;
   const n = D.elevation_n;
-  const [show, setShow] = React.useState<"both" | "Members" | "Hired staff">("both");
+  const [show, setShow] = useSynced<"both" | "Members" | "Hired staff">(only, "both");
   const [box, w] = useWidth<HTMLDivElement>(560);
   const h = Math.max(380, Math.min(vh() - 300, 680));
-  const m = { l: 68, r: 8, t: 46, b: 12 };
+  const m = { l: 84, r: 8, t: 46, b: 12 };
   const lo = 4200, hi = 8900, bin = 100;
   const y = d3.scaleLinear().domain([lo, hi]).range([h - m.b, m.t]);
   const colW = (w - m.l - m.r) / 2;

@@ -18,6 +18,7 @@ We used the Himalayan Database to ask three questions:
 | `index.html` | The presentation site (one file, works offline) |
 | `analysis/` | Jupyter notebook, the data, figures, and `site_data.json` the site reads |
 | `website/` | Source for the site (React, D3, Vite) |
+| `slides/` | The same story as a slide deck (arrow keys or a clicker to move) |
 | `designs/` | Three other design versions of the same site: map, telegram, mix |
 
 ## Data

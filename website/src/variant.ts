@@ -1,5 +1,5 @@
 declare const __V__: string;
-export type Variant = "map" | "telegram" | "mix" | "doc";
+export type Variant = "map" | "telegram" | "mix" | "doc" | "deck";
 export const V = __V__ as Variant;
 /** Map look: topo hero, map chrome on charts, altimeter. */
 export const MAPLOOK = V !== "telegram";
