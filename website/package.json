@@ -7,7 +7,8 @@
     "data": "python3 data/prepare.py",
     "dev": "vite",
     "build": "tsc --noEmit && VARIANT=map vite build && VARIANT=telegram vite build && VARIANT=mix vite build && VARIANT=doc vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:doc": "VARIANT=doc vite build"
   },
   "dependencies": {
     "d3": "^7.9.0",

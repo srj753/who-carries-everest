@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run build:doc",
+  "outputDirectory": "dist/doc"
+}
