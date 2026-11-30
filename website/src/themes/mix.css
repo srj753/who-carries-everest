@@ -1,0 +1,10 @@
+/* The map sheet, but the findings come in as Hawley's telegram tape and stamps. */
+@import "./map.css";
+@import "./wire.css";
+
+:root { --tape: #fffdf6; }
+.cartouche .strips--big .strip { font-size: clamp(20px, 2.2vw, 30px); }
+.cartouche .strips { margin-top: 2px; }
+.frame .strips { margin-bottom: 4px; }
+.strip { border-left: 3px solid var(--staff); }
+.verdict__a b { color: var(--staff); }

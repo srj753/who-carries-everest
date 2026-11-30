@@ -1,0 +1,12 @@
+/* Teleprinter tape, shared by the telegram and mix designs. */
+.strips { display: grid; justify-items: start; gap: 6px; margin: 0; }
+.strip {
+  margin: 0; padding: 5px 12px 4px; background: var(--tape); color: var(--ink);
+  font: 700 clamp(17px, 1.7vw, 23px)/1.25 var(--f-type); letter-spacing: .04em;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 2px 6px -3px rgba(0, 0, 0, .25);
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.strip__ghost { color: transparent; }
+.strips--big .strip { font-size: clamp(24px, 3.2vw, 46px); padding: 8px 16px 6px; }
+.frame > .note { position: absolute; z-index: 4; margin: 0; pointer-events: none; }
+@media (max-width: 899px) { .frame > .note { display: none; } }
