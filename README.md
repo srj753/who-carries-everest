@@ -30,7 +30,7 @@ We asked three questions:
 |---|---|---|
 | 1 | When did climbing Everest become an industry? | **In the 1990s.** Agency-run trips went from 3% of expeditions in the 1970s to 92% in the 1990s. |
 | 2 | Did the crowds make it deadlier? | **We found no sign of it.** Once the time trend is removed, crowd size and death rate are not related (r = −0.07). |
-| 3 | Who takes the risk? | **Per trip, the climbers. But staff die somewhere else.** Staff die at 0.94 per 100 trips vs 1.22 for climbers, but mostly in the Khumbu Icefall (median 5,800 m vs 8,200 m). |
+| 3 | Who takes the risk? | **Per trip, the climbers. But staff die somewhere else.** Staff die at 0.94 per 100 trips vs 1.22 for climbers, but mostly in the Khumbu Icefall (median 5,800 m vs 8,200 m). Same pattern on 6 of the 8 big peaks. |
 
 ---
 
@@ -78,6 +78,12 @@ Our first look said staff die more often (1.78 vs 1.23 per 100). Then we noticed
 
 When we count everyone who actually went, the deaths stay the same but the staff count almost doubles. **Per trip, staff die less often (0.94 vs 1.22).** Our pitch was wrong.
 
+We checked if this was just an Everest thing by running the same full counts on the other 8,000 m peaks. It isn't. Staff die less often per trip on 6 of the 8 peaks. Makalu is the clear exception (2.08 for staff vs 1.48 for climbers), and Dhaulagiri I is about even. On all the other peaks put together, it's 1.32 for staff vs 1.56 for climbers.
+
+<p align="center">
+  <img src="images/staff-vs-members-by-peak.png" alt="Grouped bar chart of deaths per 100 person-trips for members and hired staff on eight 8,000 m peaks. Members are higher on six peaks, staff are higher on Makalu, and Dhaulagiri I is about even" width="60%">
+</p>
+
 But they die lower on the mountain, in the Khumbu Icefall, which staff cross again and again to carry loads and fix ladders. **58% of staff deaths were avalanches or icefall collapses, compared with 12% for climbers.** That is why one event can kill many of them at once. In 2014, 17 hired staff died on Everest and no climbers did. In 2015, the year of the earthquake, 11 staff and 3 climbers died.
 
 <p align="center">
@@ -92,7 +98,7 @@ But they die lower on the mountain, in the Khumbu Icefall, which staff cross aga
 2. Kept only Everest and split people into **members** (climbers) and **hired staff**.
 3. Counted people by year and decade to find when Everest became an industry.
 4. Compared crowd size with death rate year by year, then removed the time trend from both and checked again.
-5. Compared death rates using two tables: the members table (people listed by name) and the expeditions table (everyone counted on each trip).
+5. Compared death rates using two tables: the members table (people listed by name) and the expeditions table (everyone counted on each trip). Then ran the same comparison on the other 8,000 m peaks.
 6. Looked at where and how people died.
 
 Everything is in [`analysis/everest_analysis.ipynb`](analysis/everest_analysis.ipynb). It uses pandas and matplotlib, and every number in the presentation comes out of it.
